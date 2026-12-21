@@ -5,9 +5,10 @@ import { modelLab } from "./labs.ts";
 import { modelContextWindows, type Bounded, type DecisionEnvironment, type DecisionModelInfo } from "./models.ts";
 import { concreteKupoModes, defaultKupoWorkflows, KUPO_LONG_TASK_TOKENS, kupoCategoryRank, kupoEfforts, kupoModes, kupoRuleMode, kupoThinking, kupoWorkflowAllowed, kupoWorkflowIds, kupoWorkflowNames, type ConcreteKupoMode, type KupoMode, type KupoWorkflowAvailability, type KupoWorkflowId } from "./modes.ts";
 import {
-  AutomaticRouterPlanSchema, compoundModelBinding, DEFAULT_ROUTER_PROMPT, KUPO_MODEL_ID, kupoPlanModelIds, reviewedModelPair, routingModelReady, routingWorkingWindow, SingleRoutingPlanSchema,
+  AutomaticRouterPlanSchema, DEFAULT_ROUTER_PROMPT, KUPO_MODEL_ID, kupoPlanModelIds, routingModelReady, routingWorkingWindow, SingleRoutingPlanSchema,
   type AutomaticKupoSettings, type AutomaticRoutingPlan, type KupoCapability, type KupoCascadePair, type KupoCouncil, type KupoCritiquePair, type RoutingPool, type RoutingSnapshot, type SingleKupoSettings, type SingleRoutingPlan, type SoleModelPlan,
 } from "./contract.ts";
+import { compoundModelBinding, reviewedModelPair } from "./lineage.ts";
 import { kupoBindingReady, kupoCascadeClass, kupoCascadePair, kupoClass, kupoModeModel, kupoProfile, kupoWorkingWindow, orderKupoModels, validateKupoProfiles, validateKupoWorkflows, type KupoConstraints } from "./policy.ts";
 
 /** What `automaticPool` qualifies for one request: its classifier, ordered candidates and every eligible workflow pairing. */

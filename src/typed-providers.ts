@@ -1,7 +1,7 @@
 import { DecisionError } from "./errors.ts";
 import type { DecisionModel, DecisionModelIdentity, DecisionModelResponse } from "./decision-model.ts";
 import { endpoint, optionalText, postJson, record, secretValue, tokenCount, type EndpointOptions, type Secret } from "./http.ts";
-import { DECISION_PROMPT, type DecisionAnswer, type DecisionQuestion, type DecisionQuestions } from "./typed.ts";
+import { DECISION_PROMPT, type DecisionAnswer, type DecisionQuestion, type DecisionQuestions } from "./typed-contract.ts";
 
 export interface TypedDecisionRequest {
   /** Lossless state text from `decisionState`. */

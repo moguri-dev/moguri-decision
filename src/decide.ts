@@ -7,7 +7,8 @@ import { isLoopbackModel, type Bounded, type DecisionEnvironment, type DecisionM
 import { kupoCategoryRank, type ConcreteKupoMode, type KupoMode } from "./modes.ts";
 import type { KupoConstraints } from "./policy.ts";
 import { automaticPlan, automaticPool, AUTOMATIC_ROUTER_PROMPT, kupoCandidates, parseRouterOutput, ROUTER_PROMPT, routerInput, routerOutputTokens, soleModelPlan } from "./routing.ts";
-import { decisionAdvice, decisionState, DecisionQuestionsSchema, defaultDecisionProviderSettings, type CheckedDecisionAdvice, type DecisionProviderSettings, type DecisionQuestions } from "./typed.ts";
+import { decisionAdvice, decisionState } from "./typed.ts";
+import { DecisionQuestionsSchema, defaultDecisionProviderSettings, type CheckedDecisionAdvice, type DecisionProviderSettings, type DecisionQuestions } from "./typed-contract.ts";
 import type { TypedDecisionProvider } from "./typed-providers.ts";
 
 /**

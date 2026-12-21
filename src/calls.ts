@@ -117,7 +117,7 @@ export async function runCall<T>(options: CallOptions<T>): Promise<CallResult<T>
   try { await options.hooks?.record?.(record); }
   catch (unrecorded) {
     return { kind: "refused", record, warnings, recoverable: false, error: { code: "decision_record",
-      message: `The decision call could not be recorded (${failure(unrecorded, "decision_record").message}) Nothing was authorized because its cost is unaccounted.` } };
+      message: `The decision call could not be recorded, so its cost is unaccounted and nothing was authorized. Cause: ${failure(unrecorded, "decision_record").message}` } };
   }
   if (error) return { kind: outcome === "cancelled" ? "cancelled" : "failed", error, record, warnings, recoverable };
   return { kind: "ok", value: value as T, record, warnings };
