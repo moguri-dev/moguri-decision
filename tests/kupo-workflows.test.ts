@@ -2,15 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { automaticPlan, automaticPool, defaultKupoSettings, defaultKupoWorkflows, kupoWorkflowAllowed, remainingKupoRoles, validateKupoWorkflows,
   type AutomaticKupoSettings, type DecisionModelInfo, type KupoConstraints, type KupoMode, type KupoWorkflowSettings, type RoutingSnapshot } from "../src/index.ts";
+import { astra, hosted, models, nano, opus } from "./fixtures/models.ts";
 import { generatedPriceCatalogs } from "./fixtures/prices.ts";
 
-const all = ["low", "medium", "high", "xhigh", "max"] as const;
-const hosted = (id: string, providerId: string, extra: Partial<DecisionModelInfo> = {}): DecisionModelInfo => ({ id, name: `Generated ${id}`, providerId, apiModelId: id, source: "hosted",
-  endpointBoundary: "network", contextWindow: 65536, maxTokens: 4096, imageInput: false, environments: ["Local"], thinkingLevels: [...all], kupoThinkingLevels: [...all], ...extra });
-const local = hosted("generated-local-model", "local.generated", { name: "Generated local", source: "local", endpointBoundary: "loopback", apiModelId: "generated-local-api", thinkingLevels: [], kupoThinkingLevels: [] });
-const nano = hosted("gpt-5.4-nano", "hosted.openai"), sonnet = hosted("claude-sonnet-4.6", "hosted.anthropic"), astra = hosted("gpt-6-astra", "hosted.openai");
-const opus = hosted("claude-opus-4.6", "hosted.anthropic"), unpriced = hosted("generated-unpriced-model", "hosted.generated");
-const models = [local, nano, sonnet, astra, opus, unpriced];
 const settings = (workflows?: Partial<KupoWorkflowSettings>, extra: Partial<AutomaticKupoSettings> = {}): AutomaticKupoSettings =>
   ({ ...defaultKupoSettings(), ...extra, ...(workflows ? { workflows: { ...defaultKupoWorkflows(), ...workflows } } : {}) });
 const constraints = (mode: KupoMode, extra: KupoConstraints = {}): KupoConstraints => ({ mode, profileId: "default", priceCatalogs: generatedPriceCatalogs(), ...extra });
