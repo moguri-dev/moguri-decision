@@ -138,9 +138,14 @@ test("a credential function is resolved per call and an empty or malformed crede
     const model = openAICompatibleModel({ baseUrl: `${server.url}/v1`, model: "generated-small-model", apiKey: async () => `generated-key-${++issued}` });
     await model.complete(request()); await model.complete(request());
     assert.deepEqual(server.requests.map((sent) => sent.headers.authorization), ["Bearer generated-key-1", "Bearer generated-key-2"]);
+    const extra = openAICompatibleModel({ baseUrl: `${server.url}/v1`, model: "generated-small-model", apiKey: "generated-key-own",
+      headers: { Authorization: "Bearer generated-other", "Content-Type": "text/plain", "X-Generated-Route": "generated" } });
+    await extra.complete(request());
+    assert.deepEqual([server.requests[2]?.headers.authorization, server.requests[2]?.headers["content-type"], server.requests[2]?.headers["x-generated-route"]],
+      ["Bearer generated-key-own", "application/json", "generated"], "extra headers never replace the adapter's credential or content type, whatever their case");
     const broken = openAICompatibleModel({ baseUrl: `${server.url}/v1`, model: "generated-small-model", apiKey: () => "generated key\n" });
     await assert.rejects(() => broken.complete(request()), { code: "decision_input" });
-    assert.equal(server.requests.length, 2);
+    assert.equal(server.requests.length, 3);
   } finally { await server.close(); }
 });
 

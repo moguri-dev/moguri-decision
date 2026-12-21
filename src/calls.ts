@@ -66,6 +66,17 @@ export const failure = (error: unknown, code: string): DecisionFailure => error 
 export function checkTimeout(timeoutMs: number): void {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 600_000) throw new DecisionError("decision_input", "The decision timeout must be a whole number of milliseconds between 1 and 600000.");
 }
+const count = (value: unknown): value is number | null => value === null || typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+/** A hand-written decision model is caller code, but its reply still crosses the trust boundary: refuse a malformed one. */
+function checkedResponse(value: DecisionModelResponse): DecisionModelResponse {
+  const reply: unknown = value;
+  if (typeof reply !== "object" || reply === null || !("text" in reply) || typeof reply.text !== "string" || !("model" in reply) || reply.model !== null && typeof reply.model !== "string" ||
+    !("finish" in reply) || !["stop", "length", "refusal", "other"].includes(reply.finish as string) || !("usage" in reply) || typeof reply.usage !== "object" || reply.usage === null ||
+    !("inputTokens" in reply.usage) || !count(reply.usage.inputTokens) || !("outputTokens" in reply.usage) || !count(reply.usage.outputTokens)) {
+    throw new DecisionError("decision_format", "The decision model returned a malformed response object. No advice was applied.", 502);
+  }
+  return value;
+}
 /** Dispatch one bounded, timed, cancellable decision call and account for it. Never retries and never throws for a failed call. */
 export async function runCall<T>(options: CallOptions<T>): Promise<CallResult<T>> {
   const { identity, codes, timeoutMs, signal: parent } = options;
@@ -85,7 +96,7 @@ export async function runCall<T>(options: CallOptions<T>): Promise<CallResult<T>
   // A custom function may ignore the signal, so the race, not the callee, guarantees the turn is released.
   const pending = Promise.resolve().then(() => options.invoke(signal));
   pending.catch(() => undefined);
-  try { response = await Promise.race([pending, aborted]); }
+  try { response = checkedResponse(await Promise.race([pending, aborted])); }
   catch (error) { thrown = error ?? new Error("The decision model call failed."); }
   finally { signal.removeEventListener("abort", stop); }
   const latencyMs = Math.round(performance.now() - started);

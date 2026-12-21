@@ -132,6 +132,12 @@ test("an unreachable or failing decision model is refused or falls back, and a f
   const thrown = await decideRoute(options(throwing));
   assert.deepEqual([thrown.status, thrown.error?.code], ["refused", "decision_failed"]);
   assert.match(thrown.error?.message ?? "", /Generated SDK failure\./);
+  for (const reply of [null, { text: 7 }, { text: JSON.stringify(route), model: null, usage: { inputTokens: -1, outputTokens: 1 }, finish: "stop" }, { text: JSON.stringify(route), model: null, usage: null, finish: "stop" },
+    { text: JSON.stringify(route), model: null, usage: { inputTokens: 1, outputTokens: 1 }, finish: "done" }]) {
+    const malformed: DecisionModel = { id: "generated-handwritten", provider: "generated", api: "custom", location: "local", boundary: "loopback", endpoint: null, complete: async () => reply as never };
+    const result = await decideRoute(options(malformed));
+    assert.deepEqual([result.status, result.plan, result.error?.code, result.calls[0]?.outcome], ["refused", null, "decision_format", "failed"], JSON.stringify(reply));
+  }
   const deaf = customDecisionModel({ id: "generated-hosted-classifier", provider: "generated", complete: () => new Promise<string>(() => undefined) });
   const stuck = await decideRoute(options(deaf, { timeoutMs: 50 }));
   assert.deepEqual([stuck.status, stuck.error?.code], ["refused", "routing_timeout"]);
