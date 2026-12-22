@@ -1,5 +1,6 @@
 name: Release
-# Publishes only from a pushed v* tag or a manual run naming an existing tag. Pull requests and branch pushes never reach this workflow.
+# Publishes only from a v* tag: pushed by a maintainer, or named when auto-release.yml or a maintainer dispatches this
+# workflow. Pull requests and branch pushes never reach it.
 on:
   push:
     tags: ["v*"]

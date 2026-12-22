@@ -26,8 +26,7 @@ untrusted advice that must pass strict validation before anything runs.
   plain `fetch`, no provider SDKs.
 
 > [!NOTE]
-> This package is **experimental** and no release has been published yet. The
-> API can change before `1.0`. It needs Node.js 26.
+> This package is **experimental**. The API can change before `1.0`. It needs Node.js 26.
 
 ## Install
 
@@ -40,8 +39,8 @@ npm install --save-exact @moguri-dev/decision
 ```
 
 Put the token in your user `~/.npmrc` (`//npm.pkg.github.com/:_authToken=...`)
-or in `NODE_AUTH_TOKEN`, never in a committed file. Until the first release,
-build a tarball from source: see [development](docs/development.md).
+or in `NODE_AUTH_TOKEN`, never in a committed file. To build
+a tarball from source, see [development](docs/development.md).
 
 ## Quick start
 
