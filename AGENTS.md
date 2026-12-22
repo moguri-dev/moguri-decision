@@ -21,5 +21,5 @@
 - Focused checks use `node --import tsx --test tests/<name>.test.ts`.
 - Tests use generated fixtures and never call the network. Adapters run against `tests/fixtures/mock-server.ts` on a loopback port, or an injected `fetch`.
 - Put durable documentation under `docs/` and keep the README, `docs/architecture.md` and `docs/adopting-in-moguri-sdk.md` current in the same change.
-- CI runs on pushes to every branch (pull request events and tags do not trigger it). Releases follow `docs/development.md`: tag `v<version>` and let `.github/workflows/release.yml` publish to GitHub Packages. Never publish to npmjs and never publish from a pull request.
+- CI runs on pushes to every branch (pull request events and tags do not trigger it). Every merge to `main` releases: `.github/workflows/auto-release.yml` bumps the patch version unless the pull request set a new one, tags it and has `release.yml` publish to GitHub Packages. See `docs/development.md`. Never publish to npmjs and never publish from a pull request.
 - Contributor policy: `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`.

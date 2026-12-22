@@ -70,20 +70,30 @@ SHA-512. Nothing is published to npmjs.
 > The first publish creates the public package `@moguri-dev/decision`. A
 > public package on GitHub Packages cannot be made private again.
 
-1. Bump `version` in `package.json` and `package-lock.json`
-   (`npm version <x.y.z> --no-git-tag-version`) in a pull request and merge it.
-2. Tag the merge commit `v<version>` and push the tag.
-3. [`release.yml`](../.github/workflows/release.yml) checks the tag against
-   `package.json`, reruns the audit, typecheck and tests, packs, verifies the
-   tarball in an empty consumer, publishes it with `NODE_AUTH_TOKEN` set to
-   the workflow's `GITHUB_TOKEN`, and creates the GitHub release with the
-   tarball and `SHA512SUMS`.
+Every merge to `main` ships a release:
 
-The workflow runs only for a pushed `v*` tag or a manual run that names an
-existing tag. It never runs for pull requests or branch pushes. A prerelease
-version such as `0.2.0-alpha.1` publishes under the dist-tag `alpha` and as a
-GitHub prerelease; stable versions use `latest`. Rerunning a release for a
-version that is already published skips the publish step.
+1. [`auto-release.yml`](../.github/workflows/auto-release.yml) runs
+   [`scripts/auto-release.mjs`](../scripts/auto-release.mjs) on each push to
+   `main`. If `package.json`'s version has no tag yet, it tags that commit as
+   it is. Otherwise it opens a `release: X.Y.Z` pull request that bumps the
+   patch version, squash-merges it and tags the merge commit.
+2. Tags made with the workflow token never trigger other workflows, so the
+   script dispatches [`release.yml`](../.github/workflows/release.yml) for the
+   tag. A tag you push yourself triggers it directly.
+3. `release.yml` checks the tag against `package.json`, reruns the audit,
+   typecheck and tests, packs, verifies the tarball in an empty consumer,
+   publishes it with `NODE_AUTH_TOKEN` set to the workflow's `GITHUB_TOKEN`,
+   and creates the GitHub release with the tarball and `SHA512SUMS`.
 
-Unlike moguri-sdk, a merge to `main` does not release by itself. Every
-release is an explicit tag.
+For a minor, major or exact version, run
+`npm version <x.y.z> --no-git-tag-version` in your pull request. Its merge
+releases that version. A prerelease such as `0.2.0-alpha.1` publishes under
+the dist-tag `alpha` and as a GitHub prerelease; stable versions use `latest`.
+The next merge without a version change releases it as stable.
+
+Releases are serialized and never cancelled, so quick merges ship in order.
+If a release fails after the tag exists, rerun it with
+`gh workflow run release.yml -f tag=v<version>`. A version that is already
+published is not published again. The workflow needs **Allow GitHub Actions to
+create and approve pull requests** (repository Settings > Actions > General)
+and a `main` ruleset that requires no approving reviews.
