@@ -1,10 +1,11 @@
 name: Auto release
-# Every merge to main ships a release. A version that has no tag yet (an explicit bump) is tagged as it is; any other
+# Every merge to main that changes more than Markdown ships a release. A version that has no tag yet (an explicit bump) is tagged as it is; any other
 # merge gets a patch bump PR that this workflow merges and tags. The tag then dispatches release.yml. See
 # docs/development.md.
 on:
   push:
     branches: [main]
+    paths-ignore: ['**/*.md']
 permissions: {}
 # Releases are serialized and never cancelled, so two quick merges ship two patch releases in order.
 concurrency:

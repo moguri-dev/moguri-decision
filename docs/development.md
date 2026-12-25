@@ -70,11 +70,11 @@ SHA-512. Nothing is published to npmjs.
 > The first publish creates the public package `@moguri-dev/decision`. A
 > public package on GitHub Packages cannot be made private again.
 
-Every merge to `main` ships a release:
+Every merge to `main` that changes more than Markdown ships a release:
 
 1. [`auto-release.yml`](../.github/workflows/auto-release.yml) runs
-   [`scripts/auto-release.mjs`](../scripts/auto-release.mjs) on each push to
-   `main`. If `package.json`'s version has no tag yet, it tags that commit as
+   [`scripts/auto-release.mjs`](../scripts/auto-release.mjs) on each such
+   push to `main`. If `package.json`'s version has no tag yet, it tags that commit as
    it is. Otherwise it opens a `release: X.Y.Z` pull request that bumps the
    patch version, squash-merges it and tags the merge commit.
 2. Tags made with the workflow token never trigger other workflows, so the
