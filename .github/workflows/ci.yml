@@ -3,6 +3,7 @@ on:
   push:
     # Every branch, so pull request heads are verified before merging. Tags never trigger CI; release.yml verifies them.
     branches: ["**"]
+    paths-ignore: ['**/*.md']
 permissions:
   contents: read
 # Main keeps one group per commit, so a later push cannot cancel another commit's verification.

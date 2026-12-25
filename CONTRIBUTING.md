@@ -52,7 +52,7 @@ and the release process, which only maintainers run.
 5. Update the README and `docs/` in the same change. A new or changed model
    in `src/catalogue.ts` needs its official source URL.
 6. Run the checks locally before pushing. CI also runs on every pushed
-   branch, so a pull request's head is verified before merging:
+   branch that changes more than Markdown, so a pull request's head is verified before merging:
 
    ```sh
    npm run typecheck
