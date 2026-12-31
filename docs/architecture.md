@@ -35,6 +35,8 @@ module graph and fails if it reaches a Node built-in, `Buffer` or `process`.
 | `modes.ts` | shared | Routing preferences, workflows, price classes, effort rules, profiles. |
 | `contract.ts` | shared | Kupo settings and plan schemas, the eligibility snapshot, pool helpers. |
 | `typed-contract.ts` | shared | Typed question, answer and advice schemas; provider settings; the decision prompt. |
+| `laya.ts` | shared | Laya checkpoints and the request form that keeps every option and instruction whole. |
+| `system-one.ts` | shared | `systemOneAdmission`: what a host holds before a call to Jev or Laya, which have no output limit. |
 | `lineage.ts` | root | Model binding digests for reviewed Critique pairs. |
 | `policy.ts` | root | Price classes, reviewed profiles, binding readiness, model ordering. |
 | `routing.ts` | root | Pool building, workflow availability, router input, plan validation, review parsing, prompts. |
@@ -43,10 +45,33 @@ module graph and fails if it reaches a Node built-in, `Buffer` or `process`.
 | `decision-model.ts` | root | The `DecisionModel` interface and `customDecisionModel`. |
 | `http.ts` | root (internal) | Endpoint validation, bounded JSON POST, credential handling. |
 | `adapters/` | root | `openAICompatibleModel`, `anthropicMessagesModel`. |
-| `typed-providers.ts` | root | `typedDecisionProvider`, `systemOneProvider`, `openAIDecisionsProvider`. |
+| `typed-providers.ts` | root | `typedDecisionProvider`, `systemOneProvider`, `layaProvider`, `openAIDecisionsProvider`. |
 | `catalogue.ts` | root | The dated list of known small fast models and local runtimes. |
 | `calls.ts` | root (internal) | One bounded, timed, cancellable, recorded call. |
 | `decide.ts` | root | `decideRoute`, `fallbackRoute`, `decideQuestions`. |
+
+## Typed APIs without an output limit
+
+Jev and Laya have no output-token field, so a host cannot bound their output.
+`systemOneAdmission` returns what to hold instead and sends nothing:
+
+| | Jev | Laya |
+| --- | --- | --- |
+| Input held | The whole documented request limit (64 Ki tokens) | The chosen window, once per question |
+| Output held | 1024 tokens, marked as an estimate | The same |
+| Price | A current user price is needed and its output part must be zero | The host's own rule |
+| Identity | A versioned ID such as `jev-1.16.0`, checked on the reply | A checkpoint and its revision, checked on the reply and the server's health page |
+| Input too large | Refused before sending | Refused before sending, or when the server reports a cut |
+
+Charge what the provider reports, even above the hold, and keep the whole hold
+when usage is missing. The long-context header is never sent.
+
+Laya cuts an option after 48 tokens and long instructions without reporting it.
+`layaRequest` therefore moves the descriptions into the instructions, keeps
+only names as options and sends token budgets that fit all of it.
+`LAYA_JEV_STRICT` must stay off, since it removes the fields this check needs.
+The health page is a second request, so it proves what is loaded right after
+the answer, not which weights produced it.
 
 ## Decision flow
 

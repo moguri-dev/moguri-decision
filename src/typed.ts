@@ -50,7 +50,7 @@ export function decisionAdvice(text: string, questions: DecisionQuestions, minim
  */
 export function decisionModelCapability<M extends DecisionModelInfo>(settings: Pick<DecisionProviderSettings, "enabled" | "provider" | "modelId" | "allowHosted" | "outputTokens">, models: M[], env: DecisionEnvironment): M & { maxTokens: number; providerId: string; apiModelId: string } {
   if (!settings.enabled || !settings.modelId) throw new DecisionError("decision_unavailable", "Explicitly configure a compatible bounded decision provider before Autopilot. No self-approval or model fallback.", 409);
-  if (settings.provider === "jev") throw new DecisionError("decision_output_limit", "The documented Jev /v1/systemone request has no enforceable output-token-limit field. This owned all-role admission cannot invent max_tokens, lift finite policy or substitute a generative model. Jev stays unqualified.", 409);
+  if (settings.provider !== "bounded-model") throw new DecisionError("decision_provider", "Jev and Laya answer typed questions and are not chat models. Admit them with systemOneAdmission; no chat model was used instead.", 409);
   const model = models.find((model) => model.id === settings.modelId);
   if (!model || model.synthetic || !model.providerId || !model.apiModelId || !model.environments?.includes(env) ||
     !model.maxTokens || !Number.isSafeInteger(model.maxTokens) || model.maxTokens < settings.outputTokens ||

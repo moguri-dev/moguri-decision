@@ -90,7 +90,7 @@ Any small fast model works through one interface, `DecisionModel`:
 | An OpenAI-compatible endpoint (OpenAI, Gemini, Ollama, LM Studio, llama.cpp, vLLM, a gateway) | `openAICompatibleModel({ baseUrl, model, apiKey?, api? })` |
 | The Anthropic Messages API | `anthropicMessagesModel({ model, apiKey })` |
 | Anything else: a provider SDK, an in-process model, a queue | `customDecisionModel({ id, provider, complete })` |
-| A typed decision API (Jev, Laya, OpenAI Decisions) | `systemOneProvider(...)`, `openAIDecisionsProvider(...)` with `decideQuestions` |
+| A typed decision API (Jev, Laya, OpenAI Decisions) | `systemOneProvider(...)`, `layaProvider(...)`, `openAIDecisionsProvider(...)` with `decideQuestions` |
 
 ```ts
 import { anthropicMessagesModel, customDecisionModel, openAICompatibleModel } from "@moguri-dev/decision";
@@ -178,7 +178,7 @@ import { decideQuestions, openAIDecisionsProvider, systemOneProvider, typedDecis
 
 const provider = typedDecisionProvider(haiku);  // any text model, output bounded
 // systemOneProvider({ baseUrl: "https://api.typesafe.ai", model: "jev-1.16.0", apiKey })    Jev
-// systemOneProvider({ baseUrl: "http://localhost:8000", model: "typed-decisions" })         Laya
+// layaProvider({ baseUrl: "http://localhost:8000", checkpoint: "typed-decisions", revision, windowTokens: 1024 })   Laya
 // openAIDecisionsProvider({ model: "gpt-6-luna", apiKey })                                  OpenAI Decisions API
 
 const result = await decideQuestions({
