@@ -34,7 +34,7 @@ test("Noul and zero-based weighted Score bind their exact original type/legend b
   assert.throws(() => decisionAdvice(JSON.stringify({ answers: { ...value.answers, possible: { type: "choice", choice: "allow", confidence: 1, probabilities: { allow: 1 } } } }), questions, 0.9, 0.9), /type/);
 });
 
-test("a decision model needs explicit configuration, concrete bounds, its environment and hosted consent; Jev cannot invent an output-limit field", () => {
+test("a decision model needs explicit configuration, concrete bounds, its environment and hosted consent; Jev is not a chat model", () => {
   const settings = defaultDecisionProviderSettings(), model: DecisionModelInfo = { id: "generated-decision", name: "Generated bounded decision model", providerId: "generated-provider", apiModelId: "generated-api",
     source: "copilot", environments: ["Local"], contextWindow: 32768, maxTokens: 2048, imageInput: false };
   assert.throws(() => decisionModelCapability(settings, [model], "Local"), { code: "decision_unavailable" });
@@ -45,7 +45,7 @@ test("a decision model needs explicit configuration, concrete bounds, its enviro
   for (const env of ["Remote", "Sandbox"] as const) {
     assert.equal(decisionModelCapability({ ...configured, allowHosted: true }, [{ ...model, environments: [env] }], env).id, model.id);
   }
-  assert.throws(() => decisionModelCapability({ ...configured, provider: "jev", modelId: "jev-0.0.1", allowHosted: true }, [model], "Local"), { code: "decision_output_limit" });
+  assert.throws(() => decisionModelCapability({ ...configured, provider: "jev", modelId: "jev-0.0.1", allowHosted: true }, [model], "Local"), { code: "decision_provider" });
 });
 
 const questions: DecisionQuestions = {

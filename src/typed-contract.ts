@@ -28,7 +28,7 @@ export type CheckedDecisionAdvice = DecisionAdvice & { eligible: boolean; warnin
  * keep delegation lists, call limits and anything else they own next to it.
  */
 export const DecisionProviderSettingsSchema = object({
-  enabled: Type.Boolean(), provider: Type.Union([Type.Literal("bounded-model"), Type.Literal("jev")]),
+  enabled: Type.Boolean(), provider: Type.Union([Type.Literal("bounded-model"), Type.Literal("jev"), Type.Literal("laya")]),
   modelId: Type.Union([Type.String({ minLength: 1, maxLength: 128 }), Type.Null()]),
   allowHosted: Type.Boolean(), outputTokens: Type.Integer({ minimum: 32, maximum: 4096 }), timeoutMs: Type.Integer({ minimum: 1000, maximum: 60000 }),
   minimumConfidence: probability, minimumProbability: probability,

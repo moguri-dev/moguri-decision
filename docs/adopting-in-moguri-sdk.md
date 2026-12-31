@@ -232,9 +232,9 @@ behavior; turning on the deterministic fallback is a product decision.
 
 For Autopilot's typed questions, `apps/service/src/decisions.ts` can ask
 `decideQuestions` with `typedDecisionProvider(model)` the same way. Jev, Laya
-and the OpenAI Decisions API stay unqualified for finite token budgets
-because their APIs have no output-token limit; `decideQuestions` refuses them
-unless `requireOutputBound: false`.
+and the OpenAI Decisions API have no output-token limit, so `decideQuestions`
+refuses them unless `requireOutputBound: false`. For Jev and Laya the SDK
+reserves what `systemOneAdmission` returns, then calls the provider.
 
 ## What stays in moguri-sdk
 

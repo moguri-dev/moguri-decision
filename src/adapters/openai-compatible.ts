@@ -1,6 +1,6 @@
 import { DecisionError } from "../errors.ts";
 import { alternatingMessages, type DecisionModel, type DecisionModelRequest, type DecisionModelResponse } from "../decision-model.ts";
-import { endpoint, optionalText, postJson, record, secretValue, tokenCount, type EndpointOptions, type Secret } from "../http.ts";
+import { endpoint, optionalText, requestJson, record, secretValue, tokenCount, type EndpointOptions, type Secret } from "../http.ts";
 
 export interface OpenAICompatibleOptions extends EndpointOptions {
   /** Model ID as the server knows it, for example `gpt-6-luna` or a model pulled into Ollama. */
@@ -61,7 +61,7 @@ export function openAICompatibleModel(options: OpenAICompatibleOptions): Decisio
         max_output_tokens: request.maxOutputTokens, store: false, ...(options.reasoningEffort ? { reasoning: { effort: options.reasoningEffort } } : {}) } :
         { ...options.extraBody, model: options.model, messages: [{ role: options.systemRole ?? "system", content: request.system }, ...messages],
           [options.maxTokensField ?? "max_completion_tokens"]: request.maxOutputTokens, ...(options.reasoningEffort ? { reasoning_effort: options.reasoningEffort } : {}) };
-      const value = await postJson({ endpoint: target, extraHeaders: options.headers, headers: key ? { authorization: `Bearer ${key}` } : {}, body, signal: request.signal, fetch: options.fetch });
+      const value = await requestJson({ endpoint: target, extraHeaders: options.headers, headers: key ? { authorization: `Bearer ${key}` } : {}, body, signal: request.signal, fetch: options.fetch });
       return api === "responses" ? responsesResponse(value) : chatResponse(value);
     } };
 }

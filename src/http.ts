@@ -69,17 +69,18 @@ function errorDetail(text: string): string {
   return clean ? ` The provider said: ${clean}` : "";
 }
 /**
- * POST one JSON body and return the parsed JSON reply. Redirects are refused so a credential is never forwarded to
+ * Send one request (POST with a body, GET without) and return the parsed JSON reply. Redirects are refused so a credential is never forwarded to
  * another host, the reply is size-bounded and nothing is retried. An abort rethrows the signal's own reason.
  */
-export async function postJson(options: { endpoint: Endpoint; headers: Record<string, string>; extraHeaders?: Record<string, string>; body: unknown; signal: AbortSignal; fetch?: typeof fetch }): Promise<unknown> {
+export async function requestJson(options: { endpoint: Endpoint; headers: Record<string, string>; extraHeaders?: Record<string, string>; body?: unknown; signal: AbortSignal; fetch?: typeof fetch }): Promise<unknown> {
   const { signal } = options;
   let text: string;
   try {
     // Header names are case-insensitive: set() makes the adapter's own headers replace a caller's same-named extra, whatever its case.
     const headers = new Headers(options.extraHeaders);
     for (const [name, value] of Object.entries({ ...options.headers, "content-type": "application/json" })) headers.set(name, value);
-    const response = await (options.fetch ?? fetch)(options.endpoint.url, { method: "POST", redirect: "error", signal, headers, body: JSON.stringify(options.body) });
+    const response = await (options.fetch ?? fetch)(options.endpoint.url, { redirect: "error", signal, headers,
+      ...(options.body === undefined ? { method: "GET" } : { method: "POST", body: JSON.stringify(options.body) }) });
     if (!response.ok) {
       const detail = await boundedText(response, ERROR_BYTES, signal).then(errorDetail, () => "");
       throw new DecisionError("decision_http", `The decision endpoint returned HTTP ${response.status}.${detail} No retry was attempted and no advice was applied.`, 502);

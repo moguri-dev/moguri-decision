@@ -1,6 +1,6 @@
 import { DecisionError } from "../errors.ts";
 import { alternatingMessages, type DecisionModel, type DecisionModelRequest, type DecisionModelResponse } from "../decision-model.ts";
-import { endpoint, optionalText, postJson, record, secretValue, tokenCount, type EndpointOptions, type Secret } from "../http.ts";
+import { endpoint, optionalText, requestJson, record, secretValue, tokenCount, type EndpointOptions, type Secret } from "../http.ts";
 
 /** The `anthropic-version` header this adapter sends unless the caller pins another one. */
 export const ANTHROPIC_API_VERSION = "2026-10-21";
@@ -45,7 +45,7 @@ export function anthropicMessagesModel(options: AnthropicMessagesOptions): Decis
       const key = await secretValue(options.apiKey), token = key === null ? await secretValue(options.authToken) : null;
       const body = { ...options.extraBody, model: options.model, max_tokens: request.maxOutputTokens, system: request.system, messages: alternatingMessages(request.messages),
         ...(options.effort ? { output_config: { effort: options.effort } } : {}), ...(options.thinking ? { thinking: { type: options.thinking } } : {}) };
-      const value = await postJson({ endpoint: target, extraHeaders: options.headers, body, signal: request.signal, fetch: options.fetch,
+      const value = await requestJson({ endpoint: target, extraHeaders: options.headers, body, signal: request.signal, fetch: options.fetch,
         headers: { ...(key ? { "x-api-key": key } : { authorization: `Bearer ${token}` }), "anthropic-version": options.version ?? ANTHROPIC_API_VERSION } });
       return messagesResponse(value);
     } };
