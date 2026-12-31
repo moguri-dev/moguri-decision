@@ -65,10 +65,6 @@ export function systemOneProvider(options: SystemOneOptions): TypedDecisionProvi
     } };
 }
 
-export interface LayaOptions extends Omit<EndpointOptions, "location" | "allowInsecureHttp">, Pick<LayaAdmission, "checkpoint" | "revision" | "windowTokens"> {
-  /** Bearer credential, when the server has `LAYA_API_KEY` set. */
-  apiKey?: Secret;
-}
 /** The declared answer fields only. Laya adds confidence variants and an action score that carry no permission. */
 function layaAnswer(value: unknown, question: DecisionQuestion): unknown {
   if (!record(value)) return value;
@@ -79,26 +75,37 @@ function layaAnswer(value: unknown, question: DecisionQuestion): unknown {
   if (!record(legend) || Object.keys(legend).length !== names.length || names.some((name) => legend[name] !== name)) throw new DecisionError("decision_format", "Laya answered for another score scale. No advice was applied.", 409);
   return { ...shared, score: value.score, legend: Object.fromEntries(question.criteria.map((label, index) => [String(index), label])) };
 }
+export interface LayaServer extends Omit<EndpointOptions, "location" | "allowInsecureHttp"> {
+  /** Bearer credential, when the server has `LAYA_API_KEY` set. */
+  apiKey?: Secret;
+}
+export interface LayaOptions extends LayaServer, Pick<LayaAdmission, "checkpoint" | "revision" | "windowTokens"> {}
+/** The checkpoints a Laya server has loaded and the revision of each, from its health page. Loads and starts nothing. */
+export async function layaRevisions(options: LayaServer, signal: AbortSignal): Promise<Record<string, string | null>> {
+  const key = await secretValue(options.apiKey);
+  const value = await requestJson({ endpoint: endpoint(options, "health"), extraHeaders: options.headers, headers: key ? { authorization: `Bearer ${key}` } : {}, signal, fetch: options.fetch });
+  if (!record(value) || !record(value.revisions)) throw new DecisionError("decision_model", "Laya did not report what it has loaded. Its key may be missing or wrong.", 409);
+  return Object.fromEntries(Object.entries(value.revisions).map(([name, revision]) => [name, optionalText(revision)]));
+}
 /**
  * A user-run Laya server. Its `model` field is always the same text, so the reply must name the chosen checkpoint in
  * `routing` and the server's health page must report the chosen revision for it. The health read is a second request:
  * it shows what is loaded right after the answer, not a signature on the answer. Never installs, starts or stops Laya.
  */
 export function layaProvider(options: LayaOptions): TypedDecisionProvider {
-  const target = endpoint(options, "v1/systemone"), health = endpoint(options, "health"), id = `laya/${options.checkpoint}`;
+  const target = endpoint(options, "v1/systemone"), id = `laya/${options.checkpoint}`;
   return { id, provider: "laya", api: "system-one", location: target.location, boundary: target.boundary, endpoint: target.display, outputBounded: false,
     async decide(request) {
       const key = await secretValue(options.apiKey), sent = layaRequest(guidedQuestions(request.questions), options.windowTokens, request.state);
-      const shared = { extraHeaders: options.headers, headers: key ? { authorization: `Bearer ${key}` } : {} as Record<string, string>, signal: request.signal, fetch: options.fetch };
-      const value = await requestJson({ ...shared, endpoint: target, body: { model: options.checkpoint, state: request.state, ...sent } });
+      const value = await requestJson({ endpoint: target, extraHeaders: options.headers, headers: key ? { authorization: `Bearer ${key}` } : {},
+        body: { model: options.checkpoint, state: request.state, ...sent }, signal: request.signal, fetch: options.fetch });
       if (!record(value) || !record(value.answers)) throw new DecisionError("decision_format", "The decision endpoint returned no answers. No advice was applied.", 502);
       if (!record(value.routing) || value.routing.model !== options.checkpoint) throw new DecisionError("decision_model", "Laya did not confirm the chosen checkpoint. Turn off LAYA_JEV_STRICT on the server if it is set. No advice was applied.", 409);
       const usage = record(value.usage) ? value.usage : {};
       if (usage.truncated !== false || usage.state_tokens_dropped !== 0 || !Array.isArray(usage.truncated_questions) || usage.truncated_questions.length || usage.options !== undefined)
         throw new DecisionError("decision_truncated", "Laya shortened the input or did not confirm that it read all of it. Choose a larger window. No advice was applied.", 409);
       const answers = Object.fromEntries(Object.entries(value.answers).map(([name, answer]) => { const question = request.questions[name]; return [name, question ? layaAnswer(answer, question) : answer]; }));
-      const state = await requestJson({ ...shared, endpoint: health });
-      if (!record(state) || !record(state.revisions) || state.revisions[options.checkpoint] !== options.revision) throw new DecisionError("decision_model", "Laya is not running the chosen revision of this checkpoint, or did not report it. No advice was applied.", 409);
+      if ((await layaRevisions(options, request.signal))[options.checkpoint] !== options.revision) throw new DecisionError("decision_model", "Laya is not running the chosen revision of this checkpoint. No advice was applied.", 409);
       return { text: JSON.stringify({ answers }), model: `${id}@${options.revision}`, usage: usageOf(value), finish: "stop" };
     } };
 }

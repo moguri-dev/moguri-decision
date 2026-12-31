@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { decideQuestions, decisionModelCapability, defaultDecisionProviderSettings, JEV_INPUT_TOKENS, layaProvider, layaRequest, SYSTEM_ONE_OUTPUT_HOLD, systemOneAdmission, systemOneProvider,
+import { decideQuestions, decisionModelCapability, defaultDecisionProviderSettings, JEV_INPUT_TOKENS, layaProvider, layaRequest, layaRevisions, SYSTEM_ONE_OUTPUT_HOLD, systemOneAdmission, systemOneProvider,
   type DecisionQuestions } from "../src/index.ts";
 import { mockServer } from "./fixtures/mock-server.ts";
 
@@ -64,6 +64,7 @@ test("a Laya answer counts only from the chosen checkpoint and revision, with it
       ["multilingual", 1024, [["/v1/systemone", "Bearer generated-key"], ["/health", "Bearer generated-key"]]]);
     const refused = async (value: unknown, code: string, state = health) => { reply = value; health = state; const { status, error, advice } = await ask(); assert.deepEqual([status, error?.code, advice], ["refused", code, null]); };
     const loaded = health;
+    assert.deepEqual(await layaRevisions({ baseUrl: server.url }, AbortSignal.timeout(5000)), { multilingual: REVISION });
     await refused({ ...good, routing: { model: "english" } }, "decision_model");
     await refused({ model: good.model, answers: good.answers, usage: { input_tokens: 300, output_tokens: 0 } }, "decision_model");
     await refused({ ...good, usage: { ...usage, truncated: true, state_tokens_dropped: 9, truncated_questions: ["action"] } }, "decision_truncated");
